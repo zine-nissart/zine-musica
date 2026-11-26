@@ -35,6 +35,14 @@
   .onglets{position:sticky;top:0;z-index:5;background:var(--fond);display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:12px 0;margin-top:14px;border-bottom:1px solid var(--trait)}
   .onglets button{font:600 16px Sora,sans-serif;padding:9px 15px;border-radius:999px;border:2px solid var(--violet);background:transparent;color:var(--violet);cursor:pointer}
   .onglets button[aria-pressed="true"]{background:var(--violet);color:#fff}
+  .sortie[hidden],section[hidden]{display:none!important}
+  .langues{flex-basis:100%;display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+  .onglets .langues button{font-size:13px;padding:6px 11px;border-width:1px;display:inline-flex;align-items:center;gap:5px}
+  .drapeau{width:20px;height:14px;border-radius:2px;box-shadow:0 0 0 1px rgba(0,0,0,.15);vertical-align:middle}
+  .drapeau-g{font-size:15px;line-height:1}
+  .drapeaux{display:flex;gap:4px;align-items:center;margin:2px 0 4px}
+  .drapeaux .drapeau-g{font-size:14px}
+  .vide-langue{text-align:center;opacity:.7;font-size:14px}
 
   h2{font-family:"Open Sans",Sora,sans-serif;font-weight:800;font-size:26px;margin:28px 0 12px}
   .liste{display:flex;flex-direction:column;gap:14px}
@@ -137,6 +145,12 @@
     <button type="button" data-f="album" aria-pressed="false">Albums &amp; EP</button>
     <button type="button" data-f="single" aria-pressed="false">Singles</button>
     <button type="button" data-f="livre" aria-pressed="false">Livres</button>
+    <div class="langues" role="group" aria-label="Choisir une langue">
+      <button type="button" data-lg="tout" aria-pressed="true">Toutes les langues</button>
+      <button type="button" data-lg="oc" aria-pressed="false"><img class="drapeau" src="drapeau-oc.svg" alt=""> Langue d’òc</button>
+      <button type="button" data-lg="fr" aria-pressed="false"><img class="drapeau" src="drapeau-fr.svg" alt=""> Français</button>
+      <button type="button" data-lg="autres" aria-pressed="false"><span class="drapeau-g" aria-hidden="true">🌍</span> Autres langues</button>
+    </div>
   </div>
 
   <section data-k="album"><h2>Albums &amp; EP</h2><div class="liste" id="g-album"></div></section>
@@ -164,45 +178,47 @@
 const Z="https://www.zine.fr", HF="https://distrokid.com/hyperfollow/";
 // i = pochette, t = titre, a = année, k = type, l = écoute (HyperFollow), b = article du blog, s = boutique, d = texte (page Parutions)
 const SORTIES = [
- {i:"ACC98858",t:"Et la joie passera en funambule… sur le fil de la folie douce",a:2002,k:"album",l:HF+"zine/et-la-joie-passera-en-funambulesur-le-fil-de-la-folie-douce",b:Z+"/post/sortie-musicale-et-la-joie-passera-en-funambume-sur-le-fil-de-la-folie-douce",s:Z+"/product-page/cd-carton-et-la-joie-passera-en-funambule-sur-le-fil-de-la-folie-douce",d:"15 titres pris sur le vif, enregistrés en juillet 2002 à la gare de Saint-Dalmas-de-Tende. Autoproduction, 450 exemplaires vendus."},
- {i:"141702E9",t:"Zine et la Quincaille – Cherche",a:2003,k:"album",l:HF+"zine/cherche",b:Z+"/post/sortie-musicale-cherche",s:Z+"/product-page/album-cd-physique-zine-et-la-quincaille",d:"Un petit bijou de 4 titres enregistré dans l’ancienne caserne des Diau Blu, avec Luc Canavesio à l’accordéon. Prix Défi Jeunes du ministère."},
- {i:"52BFB7E0",t:"Mon Coiffeur",a:2005,k:"album",l:HF+"zine/mon-coiffeur",b:Z+"/post/sortie-musicale-mon-coiffeur",s:Z+"/product-page/zine-mon-coiffeur",d:"5 titres avec le label Gallomusic : des versions à la sauce bretonne de mes chansons en français, avec déjà du niçois dedans évidemment…"},
- {i:"5E176DB0",t:"Folie Douce",a:2009,k:"album",l:HF+"zine/folie-douce",b:Z+"/post/sortie-musicale-folie-douce",s:Z+"/product-page/zine-double-album-folie-douce-34-chansons",d:"14 titres produits avec LAQM, entre chanson et électro, avec de nombreux musiciens invités."},
- {i:"cantates",t:"Cantates d’Azur",a:2018,k:"livre",b:Z+"/post/sortie-musicale-cantates-d-azur",s:Z+"/product-page/cantates-d-azur-livre-et-double-cd-27-titres",d:"Livre + double CD : 27 chansons bilingues niçois/français, illustrées par Richard Roux, aux éditions Baie des Anges."},
- {i:"DF090C7B",t:"Folie Douce FACE B",a:2020,k:"album",l:HF+"zine/folie-douce-face-b-2",b:Z+"/post/sortie-musicale-folie-douce-face-b",s:Z+"/product-page/zine-double-album-folie-douce-34-chansons",d:"20 chansons inédites ou revisitées qui complètent Folie Douce : des essais, des répétitions, des lives !"},
- {i:"BC525D10",t:"Palhassina Universala",a:2021,k:"album",l:HF+"zine/palhassina-universala-2",b:Z+"/post/sortie-musicale-palhassina-universala",s:Z+"/product-page/palhassina-universala",d:"Un album collector OVNI de 35 chansons, des années 2000 à 2020. La femme-clown internationale !"},
- {i:"F2960033",t:"Où sommes-nous ? (feat. LAQM & Etel Adnan)",a:2023,k:"single",l:HF+"zine/o-sommes-nous--feat-etel-adnan",b:Z+"/post/la-petite-histoire-de-la-chanson-%C3%A0-textes-o%C3%B9-sommes-nous-par-zine",d:"Une chanson née d’un texte d’Etel Adnan, rencontrée à Tanger en 2004 à la Librairie des Colonnes."},
- {i:"92598487",t:"Les petites mains",a:2020,k:"single",l:HF+"zine/les-petites-mains-3",b:Z+"/post/la-petite-histoire-de-la-chanson-%C3%A0-textes-les-petites-mains-par-zine",d:"L’importance de tous les métiers dans la société. « On a besoin de tout le monde… et spécialement les petites mains… »"},
- {i:"F04A22C8",t:"Au mercat de la Libé (feat. Jeff Bosch)",a:2020,k:"single",l:HF+"zine/au-mercat-de-la-lib-2",b:Z+"/post/la-petite-histoire-de-la-chanson-%C3%A0-textes-au-mercat-de-la-lib%C3%A9-par-zine",d:"Un hommage à la vie et à nos marchés : retour au marché de la Libération, à Nice."},
- {i:"BF37BDB2",t:"Chansons niçoises pour les enfants",a:2021,k:"album",l:HF+"zine/chansons-pour-les-enfants",b:Z+"/post/sortie-musicale-chansons-ni%C3%A7oises-pour-les-enfants",s:Z+"/product-page/cd-carton-chansons-nicoises-pour-les-enfants",d:"4 chansons de mes spectacles pour enfants : « Testadure », « Cricri craqueline », « Le magasin du marchand de mamans »…"},
- {i:"36D2EE15",t:"Ten-te fièra ! (version longue piano)",a:2021,k:"single",l:HF+"zine/ten-te-fira--2",b:Z+"/post/la-petite-histoire-de-la-chanson-%C3%A0-textes-ten-te-fi%C3%A8ra-par-zine",d:"Née après la tempête Alex d’octobre 2020 : un message de courage et de résistance face aux épreuves."},
- {i:"D7B3582B",t:"Hyperballad en occitan (feat. Dhanvantri Dub)",a:2022,k:"single",l:HF+"zine/hyperballad",b:Z+"/post/la-petite-histoire-de-la-chanson-%C3%A0-textes-hyperballad-en-occitan-par-zine",d:"D’après Björk, jouée aux tablas par Dhanvantri ; clip tourné près de Dronero, en Italie."},
- {i:"BA75E7A5",t:"Ànima en festa (feat. Bardus)",a:2022,k:"single",l:HF+"zine/nima-en-festa",b:Z+"/post/la-petite-histoire-de-la-chanson-%C3%A0-textes-%C3%A0nima-en-festa-par-zine",d:"« Âme en fête » : un morceau vibrant et spirituel, arrangé avec Bardus, de Florence."},
- {i:"52937176",t:"Vi siau venguda veire",a:2023,k:"single",l:HF+"zine/vi-siau-venguda-veire",b:Z+"/post/la-petite-histoire-de-la-chanson-%C3%A0-textes-vi-siau-venguda-veire-par-zine",d:"D’après Mano Solo : notre belle langue niçoise vient nous dire qu’elle ne veut pas mourir !"},
- {i:"F2988194",t:"Non plus ren m’estona (feat. Jeff Bosch)",a:2023,k:"single",l:HF+"zine/non-plus-ren-mestona",b:Z+"/post/la-petite-histoire-de-la-chanson-%C3%A0-textes-non-plus-ren-m-estona-par-zine",d:"Parodie engagée de Tiken Jah Fakoly, transposée dans le Comté de Nice, avec Jeff Bosch à la vielle à roue."},
- {i:"C0D1B2CB",t:"Haïkus en occitan (feat. Bardus)",a:2023,k:"single",l:HF+"zine/hakus-en-occitan",b:Z+"/post/la-petite-histoire-de-la-chanson-%C3%A0-textes-ha%C3%AFkus-en-occitan-par-zine",d:"Des morceaux de textes à la fois décalés et drôles… Hypnotique !"},
- {i:"A936F053",t:"Fa créisser lo tieu lume (feat. Bardus)",a:2023,k:"single",l:HF+"zine/fa-crisser-lo-tieu-lume",b:Z+"/post/la-petite-histoire-de-la-chanson-%C3%A0-textes-fa-cr%C3%A9isser-lo-tieu-lume-par-zine",d:"Dans les moments difficiles, fais grandir ta lumière… Un texte proposé pour l’anthologie « Paraulas de Hemnas »."},
- {i:"CDC048B2",t:"Cherche (feat. LAQM)",a:2023,k:"single",l:HF+"zine/cherche-feat-laqm-radio-edit",b:Z+"/post/la-petite-histoire-de-la-chanson-%C3%A0-textes-cherche-par-zine",d:"Un hymne à l’espérance, symbole de la « Zine attitude », sur des accents tziganes et des valses tourbillonnantes."},
- {i:"B17FCCB1",t:"Tant de pleuia (version niçoise)",a:2023,k:"single",l:HF+"zine/tant-de-pleuia",b:Z+"/post/la-petite-histoire-de-la-chanson-%C3%A0-textes-tant-de-pleuia-par-zine",d:"D’après Idir : la nécessaire résilience face aux épreuves de la vie."},
- {i:"22B42A51",t:"Jàcol Titèto (feat. David Nijs)",a:2023,k:"single",l:HF+"zine/jcol-titto",b:Z+"/post/la-petite-histoire-de-la-chanson-%C3%A0-textes-jac%C3%B2l-tit%C3%A8to-par-zine",d:"Le Don Quichotte piémontais : le berger qui cherche à traire son bouc pour avoir du lait !"},
- {i:"3D77526C",t:"Cantar la vida cantar l’esper",a:2023,k:"album",l:HF+"zine/cantar-la-vida-cantar-lesper",b:Z+"/post/sortie-musicale-cantar-la-vida-cantar-l-esper",s:Z+"/product-page/zine-double-album-cantar-la-vida-cantar-l-esper-1",d:"23 titres qui célèbrent la culture occitane, provençale et niçoise : compositions et parodies revisitées avec humour et ancrage local."},
- {i:"7E732CDD",t:"Ramasse (feat. Gabriele Filippi)",a:2024,k:"single",l:HF+"zine/ramasse",b:Z+"/post/vida-de-trobairitz-%C3%A9pisode-11-dans-les-coulisses-d-un-tournage-de-clip-en-corse",d:"Ne pas jeter trop vite ce qui a de la valeur : objets, souvenirs, relations. L’art pour réparer."},
- {i:"760A8A67",t:"Raccogli (feat. Gabriele Filippi)",a:2024,k:"single",l:HF+"zine/raccogli-feat-gabriele-filippi",b:Z+"/post/vida-de-trobairitz-%C3%A9pisode-11-dans-les-coulisses-d-un-tournage-de-clip-en-corse",d:"La version italienne de « Ramasse »."},
- {i:"22BE9733",t:"Pantaisa un pauc",a:2024,k:"single",l:HF+"zine/pantaisa-un-pauc",b:Z+"/post/la-petite-histoire-de-la-chanson-%C3%A0-textes-pantaisa-un-pauc-par-zine",d:"« Imagine » de John Lennon en niçois : rêver un monde plus humain, ancré dans la langue d’ici."},
- {i:"E5FE9BC9",t:"Mi plason lu baudos",a:2024,k:"single",l:HF+"zine/mi-plason-lu-baudos",b:Z+"/post/la-petite-histoire-de-la-chanson-%C3%A0-textes-mi-plason-lu-baudos-par-zine",d:"Parodie festive inspirée de Jacques Dutronc, un hymne décalé aux « baudos » niçois."},
- {i:"B895156F",t:"De Gaza à Jérusalem – من غزّة إلى القدس",a:2024,k:"single",l:HF+"zine/de-gaza--jrusalem-------feat-collectif-radio-edit",b:Z+"/post/chanson-in%C3%A9dite-de-gaza-%C3%A0-j%C3%A9rusalem",d:"Une chanson humaniste de Cheb Zaytoun, avec Zine aux chœurs : la souffrance n’a ni nationalité ni religion."},
- {i:"483CC392",t:"Bessai ti troverai",a:2025,k:"single",l:HF+"zine/bessai-ti-troverai-radio-edit",b:Z+"/post/la-petite-histoire-de-la-chanson-%C3%A0-textes-bessai-ti-troverai-par-zine",d:"« Peut-être je te trouverai » : d’après un poème d’Alan Peglion tiré de « Coma una mùsica »."},
- {i:"7E546CDE",t:"La nuech (feat. Lou Serpent)",a:2026,k:"single",l:HF+"zine/la-nuech-feat-lou-serpent",b:Z+"/post/sortie-musicale-single-la-nuech",d:"Un univers nocturne et mystérieux, entre forêts alpines et zones d’ombre de l’âme."},
- {i:"C896248E",t:"Pilha lo temps (feat. Lou Serpent)",a:2026,k:"single",l:HF+"zine/pilha-lo-temps-feat-lou-serpent",b:Z+"/post/sortie-musicale-single-pilha-lo-temps",d:"Le temps nécessaire pour se reconstruire après des blessures invisibles."},
- {i:"0C9D85D0",t:"Hymne de Falicon",a:2026,k:"single",l:HF+"zine/hymne-de-falicon-2",b:Z+"/post/sortie-musicale-hymne-de-falicon",d:"L’identité, l’histoire et les paysages de Falicon, des oliviers aux œillets, jusqu’à la grotte de la Ratapignata."},
- {i:"C4DC2F71",t:"Casternòu",a:2026,k:"single",l:HF+"zine/casternu",b:Z+"/post/sortie-musicale-single-castern%C3%B2u",d:"Une ancienne comptine occitane malicieuse : neuf jeunes filles veulent danser…"},
- {i:"30400FDE",t:"Petits farcis niçois",a:2026,k:"album",l:HF+"zine41/petits-farcis-niois-3",b:Z+"/post/sortie-musicale-petit-farcis-ni%C3%A7ois",s:Z+"/product-page/zine-double-album-digital-petits-far%C3%A7is-ni%C3%A7ois",d:"24 chansons écrites entre 2000 et 2021, longtemps restées dans les tiroirs : un carnet musical à cœur ouvert."},
- {i:"https://static.wixstatic.com/media/4028a4_e6cd8565a3754a0d94fa7dbc5c980051~mv2.jpg/v1/fit/w_600,h_600,q_85/poesia-de-noste.jpg",t:"Poesia de Nòste",a:2026,k:"livre",b:Z+"/post/poesia-de-n%C3%B2ste-une-anthologie-essentielle-de-la-po%C3%A9sie-f%C3%A9minine-occitane-contemporaine",s:Z+"/product-page/anthologie-de-la-po%C3%A9sie-f%C3%A9minine-occitane-contemporaine",d:"Anthologie de la poésie féminine occitane contemporaine : plus de soixante-dix poétesses, dont Zine."},
- {i:"https://static.wixstatic.com/media/4028a4_46b136f4edf04c1698f930f2e1b698a6~mv2.jpg/v1/fit/w_600,h_600,q_85/fraternitat-mediterranea.jpg",t:"Fraternitat Mediterranèa",a:2026,k:"livre",b:Z+"/post/fraternitat-mediterran%C3%A8a-quand-les-voix-de-la-m%C3%A9diterran%C3%A9e-se-r%C3%A9pondent",s:Z+"/product-page/fraternitat-mediterranea",d:"Ouvrage collectif : les voix et les langues des deux rives de la Méditerranée se répondent."}
+ {i:"ACC98858",lg:"fr oc autres",t:"Et la joie passera en funambule… sur le fil de la folie douce",a:2002,k:"album",l:HF+"zine/et-la-joie-passera-en-funambulesur-le-fil-de-la-folie-douce",b:Z+"/post/sortie-musicale-et-la-joie-passera-en-funambume-sur-le-fil-de-la-folie-douce",s:Z+"/product-page/cd-carton-et-la-joie-passera-en-funambule-sur-le-fil-de-la-folie-douce",d:"15 titres pris sur le vif, enregistrés en juillet 2002 à la gare de Saint-Dalmas-de-Tende. Autoproduction, 450 exemplaires vendus."},
+ {i:"141702E9",lg:"fr",t:"Zine et la Quincaille – Cherche",a:2003,k:"album",l:HF+"zine/cherche",b:Z+"/post/sortie-musicale-cherche",s:Z+"/product-page/album-cd-physique-zine-et-la-quincaille",d:"Un petit bijou de 4 titres enregistré dans l’ancienne caserne des Diau Blu, avec Luc Canavesio à l’accordéon. Prix Défi Jeunes du ministère."},
+ {i:"52BFB7E0",lg:"fr oc",t:"Mon Coiffeur",a:2005,k:"album",l:HF+"zine/mon-coiffeur",b:Z+"/post/sortie-musicale-mon-coiffeur",s:Z+"/product-page/zine-mon-coiffeur",d:"5 titres avec le label Gallomusic : des versions à la sauce bretonne de mes chansons en français, avec déjà du niçois dedans évidemment…"},
+ {i:"5E176DB0",lg:"fr oc autres",t:"Folie Douce",a:2009,k:"album",l:HF+"zine/folie-douce",b:Z+"/post/sortie-musicale-folie-douce",s:Z+"/product-page/zine-double-album-folie-douce-34-chansons",d:"14 titres produits avec LAQM, entre chanson et électro, avec de nombreux musiciens invités."},
+ {i:"cantates",lg:"oc fr",t:"Cantates d’Azur",a:2018,k:"livre",b:Z+"/post/sortie-musicale-cantates-d-azur",s:Z+"/product-page/cantates-d-azur-livre-et-double-cd-27-titres",d:"Livre + double CD : 27 chansons bilingues niçois/français, illustrées par Richard Roux, aux éditions Baie des Anges."},
+ {i:"DF090C7B",lg:"fr oc autres",t:"Folie Douce FACE B",a:2020,k:"album",l:HF+"zine/folie-douce-face-b-2",b:Z+"/post/sortie-musicale-folie-douce-face-b",s:Z+"/product-page/zine-double-album-folie-douce-34-chansons",d:"20 chansons inédites ou revisitées qui complètent Folie Douce : des essais, des répétitions, des lives !"},
+ {i:"BC525D10",lg:"fr oc autres",t:"Palhassina Universala",a:2021,k:"album",l:HF+"zine/palhassina-universala-2",b:Z+"/post/sortie-musicale-palhassina-universala",s:Z+"/product-page/palhassina-universala",d:"Un album collector OVNI de 35 chansons, des années 2000 à 2020. La femme-clown internationale !"},
+ {i:"F2960033",lg:"fr",t:"Où sommes-nous ? (feat. LAQM & Etel Adnan)",a:2023,k:"single",l:HF+"zine/o-sommes-nous--feat-etel-adnan",b:Z+"/post/la-petite-histoire-de-la-chanson-%C3%A0-textes-o%C3%B9-sommes-nous-par-zine",d:"Une chanson née d’un texte d’Etel Adnan, rencontrée à Tanger en 2004 à la Librairie des Colonnes."},
+ {i:"92598487",lg:"fr",t:"Les petites mains",a:2020,k:"single",l:HF+"zine/les-petites-mains-3",b:Z+"/post/la-petite-histoire-de-la-chanson-%C3%A0-textes-les-petites-mains-par-zine",d:"L’importance de tous les métiers dans la société. « On a besoin de tout le monde… et spécialement les petites mains… »"},
+ {i:"F04A22C8",lg:"oc fr",t:"Au mercat de la Libé (feat. Jeff Bosch)",a:2020,k:"single",l:HF+"zine/au-mercat-de-la-lib-2",b:Z+"/post/la-petite-histoire-de-la-chanson-%C3%A0-textes-au-mercat-de-la-lib%C3%A9-par-zine",d:"Un hommage à la vie et à nos marchés : retour au marché de la Libération, à Nice."},
+ {i:"BF37BDB2",lg:"oc fr",t:"Chansons niçoises pour les enfants",a:2021,k:"album",l:HF+"zine/chansons-pour-les-enfants",b:Z+"/post/sortie-musicale-chansons-ni%C3%A7oises-pour-les-enfants",s:Z+"/product-page/cd-carton-chansons-nicoises-pour-les-enfants",d:"4 chansons de mes spectacles pour enfants : « Testadure », « Cricri craqueline », « Le magasin du marchand de mamans »…"},
+ {i:"36D2EE15",lg:"oc fr autres",t:"Ten-te fièra ! (version longue piano)",a:2021,k:"single",l:HF+"zine/ten-te-fira--2",b:Z+"/post/la-petite-histoire-de-la-chanson-%C3%A0-textes-ten-te-fi%C3%A8ra-par-zine",d:"Née après la tempête Alex d’octobre 2020 : un message de courage et de résistance face aux épreuves."},
+ {i:"D7B3582B",lg:"oc",t:"Hyperballad en occitan (feat. Dhanvantri Dub)",a:2022,k:"single",l:HF+"zine/hyperballad",b:Z+"/post/la-petite-histoire-de-la-chanson-%C3%A0-textes-hyperballad-en-occitan-par-zine",d:"D’après Björk, jouée aux tablas par Dhanvantri ; clip tourné près de Dronero, en Italie."},
+ {i:"BA75E7A5",lg:"oc",t:"Ànima en festa (feat. Bardus)",a:2022,k:"single",l:HF+"zine/nima-en-festa",b:Z+"/post/la-petite-histoire-de-la-chanson-%C3%A0-textes-%C3%A0nima-en-festa-par-zine",d:"« Âme en fête » : un morceau vibrant et spirituel, arrangé avec Bardus, de Florence."},
+ {i:"52937176",lg:"oc",t:"Vi siau venguda veire",a:2023,k:"single",l:HF+"zine/vi-siau-venguda-veire",b:Z+"/post/la-petite-histoire-de-la-chanson-%C3%A0-textes-vi-siau-venguda-veire-par-zine",d:"D’après Mano Solo : notre belle langue niçoise vient nous dire qu’elle ne veut pas mourir !"},
+ {i:"F2988194",lg:"oc",t:"Non plus ren m’estona (feat. Jeff Bosch)",a:2023,k:"single",l:HF+"zine/non-plus-ren-mestona",b:Z+"/post/la-petite-histoire-de-la-chanson-%C3%A0-textes-non-plus-ren-m-estona-par-zine",d:"Parodie engagée de Tiken Jah Fakoly, transposée dans le Comté de Nice, avec Jeff Bosch à la vielle à roue."},
+ {i:"C0D1B2CB",lg:"oc",t:"Haïkus en occitan (feat. Bardus)",a:2023,k:"single",l:HF+"zine/hakus-en-occitan",b:Z+"/post/la-petite-histoire-de-la-chanson-%C3%A0-textes-ha%C3%AFkus-en-occitan-par-zine",d:"Des morceaux de textes à la fois décalés et drôles… Hypnotique !"},
+ {i:"A936F053",lg:"oc",t:"Fa créisser lo tieu lume (feat. Bardus)",a:2023,k:"single",l:HF+"zine/fa-crisser-lo-tieu-lume",b:Z+"/post/la-petite-histoire-de-la-chanson-%C3%A0-textes-fa-cr%C3%A9isser-lo-tieu-lume-par-zine",d:"Dans les moments difficiles, fais grandir ta lumière… Un texte proposé pour l’anthologie « Paraulas de Hemnas »."},
+ {i:"CDC048B2",lg:"oc fr",t:"Cherche (feat. LAQM)",a:2023,k:"single",l:HF+"zine/cherche-feat-laqm-radio-edit",b:Z+"/post/la-petite-histoire-de-la-chanson-%C3%A0-textes-cherche-par-zine",d:"Un hymne à l’espérance, symbole de la « Zine attitude », sur des accents tziganes et des valses tourbillonnantes."},
+ {i:"B17FCCB1",lg:"oc",t:"Tant de pleuia (version niçoise)",a:2023,k:"single",l:HF+"zine/tant-de-pleuia",b:Z+"/post/la-petite-histoire-de-la-chanson-%C3%A0-textes-tant-de-pleuia-par-zine",d:"D’après Idir : la nécessaire résilience face aux épreuves de la vie."},
+ {i:"22B42A51",lg:"oc",t:"Jàcol Titèto (feat. David Nijs)",a:2023,k:"single",l:HF+"zine/jcol-titto",b:Z+"/post/la-petite-histoire-de-la-chanson-%C3%A0-textes-jac%C3%B2l-tit%C3%A8to-par-zine",d:"Le Don Quichotte piémontais : le berger qui cherche à traire son bouc pour avoir du lait !"},
+ {i:"3D77526C",lg:"oc",t:"Cantar la vida cantar l’esper",a:2023,k:"album",l:HF+"zine/cantar-la-vida-cantar-lesper",b:Z+"/post/sortie-musicale-cantar-la-vida-cantar-l-esper",s:Z+"/product-page/zine-double-album-cantar-la-vida-cantar-l-esper-1",d:"23 titres qui célèbrent la culture occitane, provençale et niçoise : compositions et parodies revisitées avec humour et ancrage local."},
+ {i:"7E732CDD",lg:"fr",t:"Ramasse (feat. Gabriele Filippi)",a:2024,k:"single",l:HF+"zine/ramasse",b:Z+"/post/vida-de-trobairitz-%C3%A9pisode-11-dans-les-coulisses-d-un-tournage-de-clip-en-corse",d:"Ne pas jeter trop vite ce qui a de la valeur : objets, souvenirs, relations. L’art pour réparer."},
+ {i:"760A8A67",lg:"autres",t:"Raccogli (feat. Gabriele Filippi)",a:2024,k:"single",l:HF+"zine/raccogli-feat-gabriele-filippi",b:Z+"/post/vida-de-trobairitz-%C3%A9pisode-11-dans-les-coulisses-d-un-tournage-de-clip-en-corse",d:"La version italienne de « Ramasse »."},
+ {i:"22BE9733",lg:"oc",t:"Pantaisa un pauc",a:2024,k:"single",l:HF+"zine/pantaisa-un-pauc",b:Z+"/post/la-petite-histoire-de-la-chanson-%C3%A0-textes-pantaisa-un-pauc-par-zine",d:"« Imagine » de John Lennon en niçois : rêver un monde plus humain, ancré dans la langue d’ici."},
+ {i:"E5FE9BC9",lg:"oc",t:"Mi plason lu baudos",a:2024,k:"single",l:HF+"zine/mi-plason-lu-baudos",b:Z+"/post/la-petite-histoire-de-la-chanson-%C3%A0-textes-mi-plason-lu-baudos-par-zine",d:"Parodie festive inspirée de Jacques Dutronc, un hymne décalé aux « baudos » niçois."},
+ {i:"B895156F",lg:"autres",t:"De Gaza à Jérusalem – من غزّة إلى القدس",a:2024,k:"single",l:HF+"zine/de-gaza--jrusalem-------feat-collectif-radio-edit",b:Z+"/post/chanson-in%C3%A9dite-de-gaza-%C3%A0-j%C3%A9rusalem",d:"Une chanson humaniste de Cheb Zaytoun, avec Zine aux chœurs : la souffrance n’a ni nationalité ni religion."},
+ {i:"483CC392",lg:"oc",t:"Bessai ti troverai",a:2025,k:"single",l:HF+"zine/bessai-ti-troverai-radio-edit",b:Z+"/post/la-petite-histoire-de-la-chanson-%C3%A0-textes-bessai-ti-troverai-par-zine",d:"« Peut-être je te trouverai » : d’après un poème d’Alan Peglion tiré de « Coma una mùsica »."},
+ {i:"7E546CDE",lg:"oc",t:"La nuech (feat. Lou Serpent)",a:2026,k:"single",l:HF+"zine/la-nuech-feat-lou-serpent",b:Z+"/post/sortie-musicale-single-la-nuech",d:"Un univers nocturne et mystérieux, entre forêts alpines et zones d’ombre de l’âme."},
+ {i:"C896248E",lg:"oc",t:"Pilha lo temps (feat. Lou Serpent)",a:2026,k:"single",l:HF+"zine/pilha-lo-temps-feat-lou-serpent",b:Z+"/post/sortie-musicale-single-pilha-lo-temps",d:"Le temps nécessaire pour se reconstruire après des blessures invisibles."},
+ {i:"0C9D85D0",lg:"oc",t:"Hymne de Falicon",a:2026,k:"single",l:HF+"zine/hymne-de-falicon-2",b:Z+"/post/sortie-musicale-hymne-de-falicon",d:"L’identité, l’histoire et les paysages de Falicon, des oliviers aux œillets, jusqu’à la grotte de la Ratapignata."},
+ {i:"C4DC2F71",lg:"oc",t:"Casternòu",a:2026,k:"single",l:HF+"zine/casternu",b:Z+"/post/sortie-musicale-single-castern%C3%B2u",d:"Une ancienne comptine occitane malicieuse : neuf jeunes filles veulent danser…"},
+ {i:"30400FDE",lg:"fr autres",t:"Petits farcis niçois",a:2026,k:"album",l:HF+"zine41/petits-farcis-niois-3",b:Z+"/post/sortie-musicale-petit-farcis-ni%C3%A7ois",s:Z+"/product-page/zine-double-album-digital-petits-far%C3%A7is-ni%C3%A7ois",d:"24 chansons écrites entre 2000 et 2021, longtemps restées dans les tiroirs : un carnet musical à cœur ouvert."},
+ {i:"https://static.wixstatic.com/media/4028a4_e6cd8565a3754a0d94fa7dbc5c980051~mv2.jpg/v1/fit/w_600,h_600,q_85/poesia-de-noste.jpg",lg:"oc",t:"Poesia de Nòste",a:2026,k:"livre",b:Z+"/post/poesia-de-n%C3%B2ste-une-anthologie-essentielle-de-la-po%C3%A9sie-f%C3%A9minine-occitane-contemporaine",s:Z+"/product-page/anthologie-de-la-po%C3%A9sie-f%C3%A9minine-occitane-contemporaine",d:"Anthologie de la poésie féminine occitane contemporaine : plus de soixante-dix poétesses, dont Zine."},
+ {i:"https://static.wixstatic.com/media/4028a4_46b136f4edf04c1698f930f2e1b698a6~mv2.jpg/v1/fit/w_600,h_600,q_85/fraternitat-mediterranea.jpg",lg:"oc",t:"Fraternitat Mediterranèa",a:2026,k:"livre",b:Z+"/post/fraternitat-mediterran%C3%A8a-quand-les-voix-de-la-m%C3%A9diterran%C3%A9e-se-r%C3%A9pondent",s:Z+"/product-page/fraternitat-mediterranea",d:"Ouvrage collectif : les voix et les langues des deux rives de la Méditerranée se répondent."}
 ];
 const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
 // Vidéo longue YouTube de chaque album (écoute intégrale)
 const VIDEO={"3D77526C":"bJDladzcxyg","5E176DB0":"4ysDtvT5rv8","BC525D10":"Ob-MN2MiFXk","DF090C7B":"lAbJkZVV3EE","30400FDE":"b_P5Rz53z9c","cantates":"SWoEOgjhX_g","52BFB7E0":"jpAf84owVAU","141702E9":"AmJisD_0s8k","ACC98858":"bCAKNu1yK1s"};
+// Langues : la 1re est la langue principale (albums et livres rangés dans celle-ci) ; un single va dans toutes ses langues
+const DRAPEAU={oc:'<img class="drapeau" src="drapeau-oc.svg" alt="langue d’òc" title="Langue d’òc">',fr:'<img class="drapeau" src="drapeau-fr.svg" alt="français" title="Français">',autres:'<span class="drapeau-g" role="img" aria-label="autres langues" title="Autres langues">🌍</span>'};
 function carte(s){
   const el=document.createElement('article'); el.className='sortie';
   const img = s.i ? `<div class="pochette"><img loading="lazy" src="${s.i.startsWith('http')?s.i:'pochettes/'+s.i+'.jpg'}" alt="Pochette : ${esc(s.t)}"></div>` : `<div class="pochette vide" aria-hidden="true">📖</div>`;
@@ -211,7 +227,10 @@ function carte(s){
   if(s.b) btn+=`<a class="histoire" href="${s.b}" target="_blank" rel="noopener">Histoire et paroles</a>`;
   if(VIDEO[s.i]) btn+=`<a class="video-album" href="https://www.youtube.com/watch?v=${VIDEO[s.i]}" target="_blank" rel="noopener">🎬 L’album en vidéo</a>`;
   if(s.s) btn+=`<a class="acheter" href="${s.s}" target="_blank" rel="noopener">${s.k==='livre'?'Le livre':'Le CD'}</a>`;
-  el.innerHTML=`${img}<div><p class="titre">${esc(s.t)}</p><div class="annee">${s.a}</div><p class="desc">${esc(s.d)}</p><div class="actions">${btn}</div></div>`;
+  const lg=(s.lg||'').split(' ').filter(Boolean);
+  el.dataset.lg=(s.k==='single'?lg:lg.slice(0,1)).join(' ');
+  const dr=lg.map(x=>DRAPEAU[x]).join('');
+  el.innerHTML=`${img}<div><p class="titre">${esc(s.t)}</p><div class="annee">${s.a}</div><div class="drapeaux">${dr}</div><p class="desc">${esc(s.d)}</p><div class="actions">${btn}</div></div>`;
   return el;
 }
 const recent=(x,y)=>y.a-x.a;
@@ -230,9 +249,21 @@ document.querySelectorAll('.ecran[data-v]').forEach(e=>{
     e.innerHTML=`<iframe src="https://www.youtube-nocookie.com/embed/${v}?autoplay=1&rel=0" title="${esc(nom)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`;
   });
 });
-document.querySelectorAll('.onglets button').forEach(b=>b.addEventListener('click',()=>{
-  document.querySelectorAll('.onglets button').forEach(x=>x.setAttribute('aria-pressed',x===b));
-  document.querySelectorAll('section[data-k]').forEach(sec=>sec.hidden = b.dataset.f!=='tout' && sec.dataset.k!==b.dataset.f);
+let filtreK='tout', filtreLg='tout';
+function filtrer(){
+  document.querySelectorAll('section[data-k]').forEach(sec=>{
+    let n=0;
+    sec.querySelectorAll('.sortie').forEach(c=>{const ok=filtreLg==='tout'||c.dataset.lg.split(' ').includes(filtreLg); c.hidden=!ok; if(ok)n++;});
+    sec.hidden=(filtreK!=='tout'&&sec.dataset.k!==filtreK)||n===0;
+  });
+}
+document.querySelectorAll('.onglets button[data-f]').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('.onglets button[data-f]').forEach(x=>x.setAttribute('aria-pressed',x===b));
+  filtreK=b.dataset.f; filtrer();
+}));
+document.querySelectorAll('.langues button').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('.langues button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+  filtreLg=b.dataset.lg; filtrer();
 }));
 if('serviceWorker' in navigator){try{navigator.serviceWorker.register('sw.js')}catch(e){}}
 </script>
