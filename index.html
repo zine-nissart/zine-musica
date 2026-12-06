@@ -211,6 +211,8 @@
   </footer>
 </div>
 
+<button type="button" class="haut" id="haut" aria-label="Revenir en haut">↑</button>
+<div class="toast" id="toast" role="status"></div>
 <script>
 const Z="https://www.zine.fr", HF="https://distrokid.com/hyperfollow/";
 // i = pochette, t = titre, a = année, k = type, l = écoute (HyperFollow), b = article du blog, s = boutique, d = texte (page Parutions)
@@ -334,7 +336,5 @@ addEventListener('scroll',()=>haut.classList.toggle('vu',scrollY>900),{passive:t
 haut.addEventListener('click',()=>scrollTo(0,0));
 if('serviceWorker' in navigator){try{navigator.serviceWorker.register('sw.js')}catch(e){}}
 </script>
-<button type="button" class="haut" id="haut" aria-label="Revenir en haut">↑</button>
-<div class="toast" id="toast" role="status"></div>
 </body>
 </html>
