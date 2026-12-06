@@ -9,12 +9,23 @@
 <link rel="apple-touch-icon" href="icone-180.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="description" content="Toutes les chansons de Zine, trobairitz niçoise : albums, singles, livres, histoires et paroles.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://musica.zine.fr/">
+<meta property="og:title" content="Zine – mes chansons">
+<meta property="og:description" content="Toutes les chansons de Zine, trobairitz niçoise : albums, singles, clips, histoires et paroles. En langue d’òc, en français et plus encore.">
+<meta property="og:image" content="https://musica.zine.fr/partage.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="fr_FR">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600;700&family=Open+Sans:wght@700;800&display=swap" rel="stylesheet">
 <style>
   :root{--fond:#ffffff;--encre:#1d1d1b;--violet:#7b5aa0;--mimosa:#f3e27a;--gris:#5f5a66;--trait:#e6e0ee;--doux:#f6f3fa}
   *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  #clips,#recherche{scroll-margin-top:10px}
   html,body{margin:0;background:var(--fond);color:var(--encre);font-family:Sora,system-ui,sans-serif;font-size:18px;line-height:1.5}
   a{color:inherit}
   .page{max-width:760px;margin:0 auto;padding:22px 16px 60px}
@@ -32,6 +43,17 @@
   .plateformes a{text-decoration:none;font-weight:600;font-size:17px;padding:11px 17px;border-radius:999px;background:#fff;border:2px solid var(--trait)}
   .plateformes a.principal{background:var(--violet);border-color:var(--violet);color:#fff}
 
+  .sommaire{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:14px 0 4px}
+  .sommaire a,.sommaire button{font:600 15px Sora,sans-serif;text-decoration:none;padding:8px 13px;border-radius:12px;background:var(--doux);border:1px solid var(--trait);color:var(--encre);cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+  .sommaire .partager{background:var(--mimosa);border-color:var(--mimosa)}
+  .recherche{margin:26px 0 0;text-align:center}
+  .recherche input{font:16px Sora,sans-serif;width:100%;max-width:420px;padding:11px 16px;border-radius:999px;border:2px solid var(--trait);background:#fff}
+  .recherche input:focus{outline:none;border-color:var(--violet)}
+  .aucun{text-align:center;color:var(--gris);margin:20px 0}
+  .haut{position:fixed;right:14px;bottom:18px;z-index:9;width:46px;height:46px;border-radius:50%;border:0;background:var(--violet);color:#fff;font-size:22px;box-shadow:0 3px 10px rgba(0,0,0,.25);cursor:pointer;opacity:0;pointer-events:none;transition:opacity .2s}
+  .haut.vu{opacity:1;pointer-events:auto}
+  .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--encre);color:#fff;padding:10px 16px;border-radius:999px;font-size:15px;z-index:10;opacity:0;transition:opacity .2s;pointer-events:none}
+  .toast.vu{opacity:1}
   .onglets{position:sticky;top:0;z-index:5;background:var(--fond);display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:12px 0;margin-top:14px;border-bottom:1px solid var(--trait)}
   .onglets button{font:600 16px Sora,sans-serif;padding:9px 15px;border-radius:999px;border:2px solid var(--violet);background:transparent;color:var(--violet);cursor:pointer}
   .onglets button[aria-pressed="true"]{background:var(--violet);color:#fff}
@@ -116,6 +138,17 @@
     <a href="https://www.youtube.com/@Zine">YouTube</a>
   </nav>
 
+  <nav class="sommaire" aria-label="Aller directement à">
+    <a href="#catalogue" data-va="album">💿 Albums</a>
+    <a href="#catalogue" data-va="single">🎵 Singles</a>
+    <a href="#clips">🎬 Clips</a>
+    <a href="#catalogue" data-va="livre">📖 Livres</a>
+    <a href="#catalogue" data-lgva="oc"><img class="drapeau" src="drapeau-oc.svg" alt=""> En òc</a>
+    <a href="#catalogue" data-lgva="fr"><img class="drapeau" src="drapeau-fr.svg" alt=""> En français</a>
+    <a href="#recherche">🔎 Chercher</a>
+    <button type="button" class="partager">📤 Partager l’appli</button>
+  </nav>
+
   <section class="une">
     <h2>Mes deux albums à découvrir en premier</h2>
     <div class="liste" id="g-une"></div>
@@ -128,7 +161,7 @@
     </a>
   </section>
 
-  <section>
+  <section id="clips">
     <h2>Mes clips</h2>
     <div class="videos">
       <figure class="video"><div class="ecran" data-v="SKp3qaejm4E"></div><figcaption>Au mercat de la Libé<span>Le marché de la Libération, à Nice</span></figcaption></figure>
@@ -140,7 +173,9 @@
     <p class="tout-youtube"><a href="https://www.youtube.com/@Zine" target="_blank" rel="noopener">Toutes mes vidéos sur YouTube</a></p>
   </section>
 
-  <div class="onglets" role="group" aria-label="Choisir">
+  <div class="recherche" id="recherche"><input type="search" id="cherche" placeholder="🔎 Chercher un titre…" aria-label="Chercher un titre" autocomplete="off"></div>
+
+  <div class="onglets" id="catalogue" role="group" aria-label="Choisir">
     <button type="button" data-f="tout" aria-pressed="true">Tout</button>
     <button type="button" data-f="album" aria-pressed="false">Albums &amp; EP</button>
     <button type="button" data-f="single" aria-pressed="false">Singles</button>
@@ -156,6 +191,7 @@
   <section data-k="album"><h2>Albums &amp; EP</h2><div class="liste" id="g-album"></div></section>
   <section data-k="single"><h2>Singles</h2><div class="liste" id="g-single"></div></section>
   <section data-k="livre"><h2>Livres &amp; recueils</h2><div class="liste" id="g-livre"></div></section>
+  <p class="aucun" id="aucun" hidden>Aucun titre trouvé. Essayez un autre mot, ou « Toutes les langues ».</p>
 
   <div class="integrale">
     <p class="gros">Toutes les chansons de Zine dans un seul objet</p>
@@ -165,6 +201,7 @@
 
   <footer>
     <p class="merci">Gràcia totplen !</p>
+    <p><button type="button" class="partager" style="font:600 16px Sora,sans-serif;padding:11px 18px;border-radius:999px;border:0;background:var(--mimosa);cursor:pointer">📤 Partager l’appli avec un ami</button></p>
     <p>Apprendre le niçois : <a href="https://lenicoisenaccelere.fr">lenicoisenaccelere.fr</a></p>
     <p>Tous mes liens : <a href="https://linktr.ee/ZineMissPantai">linktr.ee/ZineMissPantai</a></p>
     <p class="installer"><b>Mettre l’appli sur votre téléphone :</b><br>
@@ -250,13 +287,22 @@ document.querySelectorAll('.ecran[data-v]').forEach(e=>{
   });
 });
 let filtreK='tout', filtreLg='tout';
+const sansAccent=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+let filtreTxt='';
 function filtrer(){
+  let total=0;
   document.querySelectorAll('section[data-k]').forEach(sec=>{
     let n=0;
-    sec.querySelectorAll('.sortie').forEach(c=>{const ok=filtreLg==='tout'||c.dataset.lg.split(' ').includes(filtreLg); c.hidden=!ok; if(ok)n++;});
+    sec.querySelectorAll('.sortie').forEach(c=>{
+      const ok=(filtreLg==='tout'||c.dataset.lg.split(' ').includes(filtreLg)) && (!filtreTxt||sansAccent(c.textContent).includes(filtreTxt));
+      c.hidden=!ok; if(ok)n++;
+    });
     sec.hidden=(filtreK!=='tout'&&sec.dataset.k!==filtreK)||n===0;
+    if(!sec.hidden) total+=n;
   });
+  document.getElementById('aucun').hidden=total>0;
 }
+function choisir(sel,val){const b=document.querySelector(`.onglets button[${sel}="${val}"]`); if(b) b.click();}
 document.querySelectorAll('.onglets button[data-f]').forEach(b=>b.addEventListener('click',()=>{
   document.querySelectorAll('.onglets button[data-f]').forEach(x=>x.setAttribute('aria-pressed',x===b));
   filtreK=b.dataset.f; filtrer();
@@ -265,7 +311,25 @@ document.querySelectorAll('.langues button').forEach(b=>b.addEventListener('clic
   document.querySelectorAll('.langues button').forEach(x=>x.setAttribute('aria-pressed',x===b));
   filtreLg=b.dataset.lg; filtrer();
 }));
+document.getElementById('cherche').addEventListener('input',e=>{filtreTxt=sansAccent(e.target.value.trim()); filtrer();});
+// Sommaire : va directement au bon endroit, avec le bon filtre
+document.querySelectorAll('.sommaire a[data-va]').forEach(a=>a.addEventListener('click',()=>choisir('data-f',a.dataset.va)));
+document.querySelectorAll('.sommaire a[data-lgva]').forEach(a=>a.addEventListener('click',()=>{choisir('data-f','tout');choisir('data-lg',a.dataset.lgva);}));
+document.querySelector('.sommaire a[href="#recherche"]').addEventListener('click',()=>setTimeout(()=>document.getElementById('cherche').focus(),400));
+// Partager l'appli (menu du téléphone, sinon lien copié)
+function toast(t){const e=document.getElementById('toast');e.textContent=t;e.classList.add('vu');setTimeout(()=>e.classList.remove('vu'),2500);}
+document.querySelectorAll('.partager').forEach(b=>b.addEventListener('click',async()=>{
+  const d={title:'Zine – mes chansons',text:'Toutes les chansons de Zine, trobairitz niçoise, dans une petite appli gratuite :',url:'https://musica.zine.fr/'};
+  if(navigator.share){try{await navigator.share(d);}catch(e){} return;}
+  try{await navigator.clipboard.writeText(d.url);toast('Lien copié : musica.zine.fr');}catch(e){toast('Adresse : musica.zine.fr');}
+}));
+// Bouton « retour en haut »
+const haut=document.getElementById('haut');
+addEventListener('scroll',()=>haut.classList.toggle('vu',scrollY>900),{passive:true});
+haut.addEventListener('click',()=>scrollTo({top:0,behavior:'smooth'}));
 if('serviceWorker' in navigator){try{navigator.serviceWorker.register('sw.js')}catch(e){}}
 </script>
+<button type="button" class="haut" id="haut" aria-label="Revenir en haut">↑</button>
+<div class="toast" id="toast" role="status"></div>
 </body>
 </html>
