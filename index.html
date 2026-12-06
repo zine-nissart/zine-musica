@@ -24,7 +24,6 @@
 <style>
   :root{--fond:#ffffff;--encre:#1d1d1b;--violet:#7b5aa0;--mimosa:#f3e27a;--gris:#5f5a66;--trait:#e6e0ee;--doux:#f6f3fa}
   *{box-sizing:border-box}
-  html{scroll-behavior:smooth}
   #clips,#recherche{scroll-margin-top:10px}
   html,body{margin:0;background:var(--fond);color:var(--encre);font-family:Sora,system-ui,sans-serif;font-size:18px;line-height:1.5}
   a{color:inherit}
@@ -319,7 +318,7 @@ document.querySelectorAll('.sommaire a[data-lgva]').forEach(a=>a.addEventListene
 document.querySelectorAll('.sommaire a').forEach(a=>a.addEventListener('click',e=>{
   e.preventDefault();
   const cible=document.querySelector(a.getAttribute('href'));
-  scrollTo({top:cible.getBoundingClientRect().top+scrollY-8,behavior:'smooth'});
+  scrollTo(0,cible.getBoundingClientRect().top+scrollY-8);
   if(a.getAttribute('href')==='#recherche') setTimeout(()=>document.getElementById('cherche').focus({preventScroll:true}),500);
 }));
 // Partager l'appli (menu du téléphone, sinon lien copié)
@@ -332,7 +331,7 @@ document.querySelectorAll('.partager').forEach(b=>b.addEventListener('click',asy
 // Bouton « retour en haut »
 const haut=document.getElementById('haut');
 addEventListener('scroll',()=>haut.classList.toggle('vu',scrollY>900),{passive:true});
-haut.addEventListener('click',()=>scrollTo({top:0,behavior:'smooth'}));
+haut.addEventListener('click',()=>scrollTo(0,0));
 if('serviceWorker' in navigator){try{navigator.serviceWorker.register('sw.js')}catch(e){}}
 </script>
 <button type="button" class="haut" id="haut" aria-label="Revenir en haut">↑</button>
